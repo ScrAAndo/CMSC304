@@ -37,7 +37,7 @@
 # def pack(allRect,canvasSize):
 # def main():
 
-
+import sys                                                  #for file reading and i/o
 import tkinter as tk                                        #for CustomCanvas wrapper
 from rectpack import newPacker, MaxRectsBssf, SORT_AREA     #to pack rectangles into CustomCanvas
 
@@ -108,3 +108,40 @@ class Rectangle:
             self.width = width
             self.x = x
             self.y = y
+
+
+def main():
+     # 1. get filename from terminal
+     filepath = sys.argv[1]
+
+     # 2. Open file. Read all non-blank lines
+     with open(filepath, "r") as file:
+          lines = [line.strip() for line in file if line.strip()]
+    
+    # 3. Line 0 is canvas size: h,w
+    first_line = lines[0].split(",")
+    canvas_height = int(first_line[0].strip())
+    canvas_width = int(first_line[1].strip())
+
+    # 4. read rectangle lines
+    rectangles = []
+    for line in lines[1:]:
+        parts = line.split(",")
+        h = int(parts[0].strip())
+        w = int(parts[1].strip())
+        rectangles.append(Rectangle(h, w))
+
+    # 5. pack rects
+    packed_rects = pack(rectangles, (canvas_height, canvas_width))
+
+    # 6. create window, draw rectangles, show up
+    canvas = CustomCanvas(canvas_height, canvas_width)
+    for rect in packed_rects:
+        canvas.draw_rectangle(rect, color="green")
+
+    canvas.display()
+
+    if __name__ == "__main__":
+        main()
+
+
