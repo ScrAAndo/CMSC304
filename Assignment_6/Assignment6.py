@@ -37,7 +37,38 @@
 # def pack(allRect,canvasSize):
 # def main():
 
-import tkinter as tk
+
+import tkinter as tk                                        #for CustomCanvas wrapper
+from rectpack import newPacker, MaxRectsBssf, SORT_AREA     #to pack rectangles into CustomCanvas
+
+def pack(allRect: list, canvasSize: tuple) -> list:
+     # Finds non-overlapping x,y positions for list of allRects inside canvasSize
+     # Returns new list of coords of positioned rects
+    
+    canvas_height, canvas_width = canvasSize #stores the necessary values passed in by canvasSize tuple
+
+    # Set up packer:
+    packer = newPacker(packer_algo=MaxRectsBssf, sort_algo=SORT_AREA, rotation=False) #? go to documentation to explain arguments
+
+    # Feed rects into packer
+    for index, rect in enumerate(allRect):      #? what is enumerate
+        packer.add_rect(rect.width, rect.height, rid=index)    #? rid=index
+    
+    # Tell packer canvas size
+    packer.add_bin(canvas_width, canvas_height)
+
+    # Run packer
+    packer.pack()
+
+    # Output packed rectangle coords
+    packed_rectangles = []
+    # turn them into rectangle objects againm
+    for packed_info in packer.rect_list():      #? where does packed_info come from #A: rect_list arguments
+         _, x, y, w, h, _ = packed_info
+         packed_rectangles.append(Rectangle(height=h, width=w, x=x, y=y))
+    return packed_rectangles
+
+         
 
 # Build a drawing window using wrapper CustomCanvas to simplify tkinter lib
 class CustomCanvas:
@@ -77,6 +108,3 @@ class Rectangle:
             self.width = width
             self.x = x
             self.y = y
-
-# Build a drawing window using wrapper CustomCanvas to simplify tkinter lib
-#
