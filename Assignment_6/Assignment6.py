@@ -36,3 +36,47 @@
 # class Rectangle:
 # def pack(allRect,canvasSize):
 # def main():
+
+import tkinter as tk
+
+# Build a drawing window using wrapper CustomCanvas to simplify tkinter lib
+class CustomCanvas:
+    def __init__(self, height: int, width: int):
+        # 1. Create main app window
+        self.root = tk.TK()                            #?
+        self.root.title("Assignment 6")                #?
+        
+        # 2. Create blank canvas inside window
+        self.height = height
+        self.width = width
+        self.canvas = tk.Canvas(self.root, height=self.height, width=self.width, bg="black") 
+        self.canvas.pack()  # Places canvas into window
+
+    def draw_rectangle(self, rect: Rectangle, color: str = "green"):
+        # Draws one rectangle object onto the canvas
+
+        # Calculate topleft (tl) and bottom right (br) corners of rectangle
+        xtl = rect.x
+        ytl = rect.y
+        xbr = rect.x + rect.width
+        ybr = rect.y + rect.height
+
+        # draw it onto canvas
+        self.canvas.create_rectangle(xtl, ytl, xbr, ybr, fill=color, outline="black")   #what is this calling?
+
+    def display(self):
+        self.root.mainloop()        #keeps window on screen until closed
+
+
+
+# Creating the rectangle blueprint
+class Rectangle:
+    def __init__(self, height: int, width: int, x: int = 0, y: int = 0):
+            # save the rectangle passed through
+            self.height = height
+            self.width = width
+            self.x = x
+            self.y = y
+
+# Build a drawing window using wrapper CustomCanvas to simplify tkinter lib
+#
