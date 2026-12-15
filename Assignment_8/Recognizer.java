@@ -29,6 +29,11 @@ public class Recognizer {
 
         //PARSE IT
         parseFunction();
+        if (currentIndex < tokens.size()) {
+            reportError("Error: Only consumed " + currentIndex + " of the " + tokens.size() + " given tokens");
+        }
+
+        writeAndExit("PARSED!!!");
     }
 
     // READ TOKENS/LEXEMES
@@ -81,11 +86,16 @@ public class Recognizer {
     // header = VARTYPE, IDENTIFIER, LEFT_PARENTHESIS, [arg-decl], RIGHT_PARENTHESIS ;
     // PARSE HEADER
     private static void parseHeader() {
-        consume(Common.Token.VARTYPE, "header");
-        consume(Common.Token.IDENTIFIER, "header");
-        consume(Common.Token.LEFT_PARENTHESIS, "header");
-        consume(Common.Token.RIGHT_PARENTHESIS, "header");
+    consume(Common.Token.VARTYPE, "header");
+    consume(Common.Token.IDENTIFIER, "header");
+    consume(Common.Token.LEFT_PARENTHESIS, "header");
+
+    if (peek() == Common.Token.VARTYPE) {
+        parseArgDecl();
     }
+
+    consume(Common.Token.RIGHT_PARENTHESIS, "header");
+}
 
     // arg-decl = VARTYPE, IDENTIFIER, {COMMA, VARTYPE, IDENTIFIER} ;
     // PARSE ARGUMENT DECLARATION
@@ -103,10 +113,14 @@ public class Recognizer {
     // body = LEFT_BRACKET, [statement-list], RIGHT_BRACKET ;
     // PARSE BODY
     private static void parseBody() {
-        consume(Common.Token.LEFT_BRACKET, "body");
-        consume(Common.Token.RIGHT_BRACKET, "body");
+    consume(Common.Token.LEFT_BRACKET, "body");
+
+    if (isStatementStart(peek())) {
+        parseStatementList();
     }
 
+    consume(Common.Token.RIGHT_BRACKET, "body");
+}
     // statement-list = statement, {statement} ;
     // PARSE STATEMENT LIST
     private static void parseStatementList() {
@@ -242,5 +256,44 @@ public class Recognizer {
         } else {
             reportMissingNonTerminal("term", "IDENTIFIER or NUMBER");
         }
+    }
+
+    private static Common.Token peek() {
+        if (currentIndex >= tokens.size()) {
+            return null;
+        }
+        return tokens.get(currentIndex).token;
+    }
+
+    private static void consume(Common.Token expected, String ruleName) {
+        Common.Token actual = peek();
+        int tokenNumber = currentIndex + 1;
+
+        if (actual == expected) {
+            currentIndex++;
+        } else {
+            String actualStr = (actual == null) ? "EOF" : actual.name();
+            reportError("Error: In grammar rule " + ruleName + ", expected token #" +
+                        tokenNumber + " to be " + expected.name() + " but was " + actualStr);
+        }
+    }
+
+    private static void reportMissingNonTerminal(String ruleName, String expectedNonTerminal) {
+        reportError("Error: In grammar rule " + ruleName + ", expected a valid " +
+                    expectedNonTerminal + " non-terminal to be present but was not.");
+    }
+
+    private static void reportError(String message) {
+        writeAndExit(message);
+    }
+
+    private static void writeAndExit(String message) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputPath))) {
+            writer.write(message);
+            writer.newLine();
+        } catch (IOException e) {
+            System.err.println("Error writing output file: " + e.getMessage());
+        }
+        System.exit(0);
     }
 }
