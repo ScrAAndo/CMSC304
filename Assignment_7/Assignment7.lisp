@@ -59,7 +59,7 @@
 ;tail recurion with list building
 ; cons builds lists back to front, but tail recurion $optional (acc nil) builds in reverse
 
-(defun taxCalculator (limit rate value $optional (acc nil))
+(defun taxCalculator (limit rate values &optional (acc nil))
     (if (null values)                                                   ;tail recursion
         (reverse acc)                                                   ;reverse after tail recurioning
         (let* ((curr (car values))                                   
@@ -79,12 +79,12 @@
         (cons (clean aFunc (car aList))         ;recursively clean 
             (clean aFunc (cdr aList))))
     ;Case 3: predicate passes
-        ((funcall aFunc (cdr aList))
+        ((funcall aFunc (car aList))
     ;Case 4: predicate skip fails
         (cons (car aList)                       ;skip
             (clean aFunc (cdr aList))))
         (t
-        (clean aFunc(cdraList)))))
+        (clean aFunc(cdr aList)))))
 
 
 ; Problem 8: threeWayBranch
@@ -93,10 +93,10 @@
 ; , : insters parameters into template
 
 (defmacro threeWayBranch (x y z)
-    '(if ,(car x)
+    `(if ,(car x)
         (progn ,@(cdr x))
         (if ,(car y)
             (progn ,@(cdr y))
-            (if ,(cdr z)
+            (if ,(car z)
                 (progn ,@(cdr z))
                 nil))))
