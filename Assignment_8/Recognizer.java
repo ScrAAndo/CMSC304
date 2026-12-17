@@ -280,7 +280,7 @@ public class Recognizer {
 
     private static void reportMissingNonTerminal(String ruleName, String expectedNonTerminal) {
         reportError("Error: In grammar rule " + ruleName + ", expected a valid " +
-                    expectedNonTerminal + " non-terminal to be present but was not.");
+                    expectedNonTerminal + " non-terminal to be present but was not");
     }
 
     private static void reportError(String message) {
