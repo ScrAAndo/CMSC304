@@ -39,9 +39,83 @@
 
 import sys                                                  #for file reading and i/o
 import tkinter as tk                                        #for CustomCanvas wrapper
-from rectpack import newPacker, MaxRectsBssf, SORT_AREA     #to pack rectangles into CustomCanvas
+from rectpack import (          #other ways to pack to try on 95% FILL
+    newPacker,
+    MaxRectsBssf,
+    MaxRectsBaf,
+    MaxRectsBlsf,
+    SkylineMwf,
+    SkylineMwfl,
+    GuillotineBssfSas,
+    SORT_AREA,
+    SORT_LSIDE,
+    SORT_SSIDE,
+    SORT_DIFF,
+)                               #to pack rectangles into CustomCanvas
 
+
+# Creating the rectangle blueprint
+class Rectangle:
+    def __init__(self, height: int, width: int, x: int = 0, y: int = 0):
+            # save the rectangle passed through
+            self.height = height
+            self.width = width
+            self.x = x
+            self.y = y
+
+def pack(allRect: list, canvasSize: tuple) -> list:
+     # Finds non-overlapping x,y positions for list of allRects inside canvasSize
+     # Returns new list of coords of positioned rects
     
+    canvas_height, canvas_width = canvasSize #stores the necessary values passed in by canvasSize tuple
+
+    # # Set up packer:
+    # packer = newPacker(pack_algo=MaxRectsBssf, sort_algo=SORT_AREA, rotation=False) #? go to documentation to explain arguments
+
+    # Different combinations of packing strategies and sorting orders
+    pack_algos = [
+        MaxRectsBssf,
+        MaxRectsBaf,
+        MaxRectsBlsf,
+        SkylineMwf,
+        SkylineMwfl,
+        GuillotineBssfSas,
+    ]
+    sort_algos = [SORT_AREA, SORT_LSIDE, SORT_SSIDE, SORT_DIFF]
+
+    best_result = []
+
+    #Try the liist of algos
+    for p_algo in pack_algos:
+        for s_algo in sort_algos:
+            packer = newPacker(pack_algo=p_algo, sort_algo=s_algo, rotation=False)
+            # Feed rects into packer
+            for index, rect in enumerate(allRect):      #? what is enumerate
+                packer.add_rect(rect.width, rect.height, rid=index)    #? rid=index
+            
+            # Tell packer canvas size
+            packer.add_bin(canvas_width, canvas_height)
+
+            # Run packer
+            packer.pack()
+
+            # Output packed rectangle coords
+            current_result = []
+            for packed_info in packer.rect_list():
+                    _, x, y, w, h, _ = packed_info
+                    current_result.append(Rectangle(height=h, width=w, x=x, y=y))
+
+                    # If every single rectangle fit, return immediately!
+            if len(current_result) == len(allRect):
+                return current_result
+
+            # Otherwise, keep track of the best partial fit justin case
+            if len(current_result) > len(best_result):
+                best_result = current_result
+
+    return best_result
+
+
 # Build a drawing window using wrapper CustomCanvas to simplify tkinter lib
 class CustomCanvas:
     def __init__(self, height: int, width: int):
@@ -72,41 +146,6 @@ class CustomCanvas:
 
 
 
-# Creating the rectangle blueprint
-class Rectangle:
-    def __init__(self, height: int, width: int, x: int = 0, y: int = 0):
-            # save the rectangle passed through
-            self.height = height
-            self.width = width
-            self.x = x
-            self.y = y
-
-def pack(allRect: list, canvasSize: tuple) -> list:
-     # Finds non-overlapping x,y positions for list of allRects inside canvasSize
-     # Returns new list of coords of positioned rects
-    
-    canvas_height, canvas_width = canvasSize #stores the necessary values passed in by canvasSize tuple
-
-    # Set up packer:
-    packer = newPacker(pack_algo=MaxRectsBssf, sort_algo=SORT_AREA, rotation=False) #? go to documentation to explain arguments
-
-    # Feed rects into packer
-    for index, rect in enumerate(allRect):      #? what is enumerate
-        packer.add_rect(rect.width, rect.height, rid=index)    #? rid=index
-    
-    # Tell packer canvas size
-    packer.add_bin(canvas_width, canvas_height)
-
-    # Run packer
-    packer.pack()
-
-    # Output packed rectangle coords
-    packed_rectangles = []
-    # turn them into rectangle objects againm
-    for packed_info in packer.rect_list():      #? where does packed_info come from #A: rect_list arguments
-         _, x, y, w, h, _ = packed_info
-         packed_rectangles.append(Rectangle(height=h, width=w, x=x, y=y))
-    return packed_rectangles
 
 def main():
     # 1. get filename from terminal
